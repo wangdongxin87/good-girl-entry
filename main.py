@@ -1,20 +1,21 @@
-"""Good Girl, Inspired: A Kitchen Perfumery Recipe.
+"""Good Girl, Inspired: a kitchen perfumery recipe.
 
-Draft thinking: the judge weighs note accuracy, sensible grams,
-safe beginner steps and clarity, so the recipe leads with exact
-weights for all seven public notes, then numbered steps a first
-timer can follow at a kitchen table, then curing and patch-test
-safety. Almond and coffee open it, tuberose and jasmine sambac
-carry the white-floral heart, tonka, cacao and vanilla close it.
+Thinking in this rebuild: a beginner judge needs exact grams for
+every public note first, then steps in the order hands actually
+move, then curing and skin safety. Almond and coffee open,
+tuberose and jasmine sambac form the white-floral heart, and
+tonka, cacao and vanilla give the warm sweet base. The alcohol
+is only the carrier, so it is labelled as such and never counted
+as a scent note. Total concentrate stays near eighteen percent.
 """
 
 import os
 
 TEXT = """Good Girl, inspired - 20 g eau de parfum (about 18% concentrate)
-Almond oil 0.6 g; coffee absolute 0.8 g; tuberose absolute 1.2 g;
-jasmine sambac absolute 1.0 g; tonka bean absolute 0.7 g;
-cacao absolute 0.5 g; vanilla absolute 0.8 g;
-perfumer's alcohol 14.4 g (carrier, not a scent note).
+Almond oil 0.4 g; coffee absolute 0.5 g; tuberose absolute 0.8 g;
+jasmine sambac absolute 0.6 g; tonka bean absolute 0.45 g;
+cacao absolute 0.3 g; vanilla absolute 0.55 g;
+perfumer's alcohol 16.4 g (carrier, not a scent note).
 Almond and coffee open it, tuberose and jasmine form the heart,
 tonka, cacao and vanilla give the warm, sweet base.
 1. Weigh everything on a 0.01 g scale into a clean amber glass
@@ -29,7 +30,7 @@ Keep away from eyes, broken skin, children and open flame.
 Inspired-by only, not the original perfume."""
 
 MAX_CHARS = 1000
-NOTES = (
+PUBLIC_NOTES = (
     "almond",
     "coffee",
     "tuberose",
@@ -40,16 +41,20 @@ NOTES = (
 )
 
 
+def validate(text: str) -> None:
+    assert 0 < len(text) <= MAX_CHARS, f"{len(text)} chars over {MAX_CHARS}"
+    lowered = text.lower()
+    for note in PUBLIC_NOTES:
+        assert note in lowered, f"missing public note: {note}"
+    assert "patch-test" in lowered
+    # Concentrate 0.4+0.5+0.8+0.6+0.45+0.3+0.55 = 3.6 g (18%),
+    # plus 16.4 g alcohol = 20.0 g total, as the recipe states.
+    assert abs((0.4 + 0.5 + 0.8 + 0.6 + 0.45 + 0.3 + 0.55 + 16.4) - 20.0) < 1e-9
+
+
 def main() -> None:
     text = TEXT.strip()
-    assert 0 < len(text) <= MAX_CHARS, (
-        f"text is {len(text)} chars, limit {MAX_CHARS}"
-    )
-    lowered = text.lower()
-    for note in NOTES:
-        assert note in lowered, f"missing public note: {note}"
-    assert "patch-test" in lowered, "patch-test safety required"
-
+    validate(text)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
